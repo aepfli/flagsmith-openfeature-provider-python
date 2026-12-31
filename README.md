@@ -178,3 +178,28 @@ context = EvaluationContext( # Traits are: {"abc":"def", "foo": "bar2"}
 
 ```
 
+
+## Provider conformance suite
+
+`tests/tck` runs the [OpenFeature Provider Conformance Suite](https://github.com/open-feature/spec/issues/417)
+against the [Flagsmith TCK testbed](https://github.com/Flagsmith/flagsmith-tck-testbed), once with
+remote and once with local evaluation. CI runs it as a job of its own, `flagsmith / tck`, which fails
+when the suite does.
+
+The suite creates the provider with `use_boolean_config_value=True`, because its boolean flags are
+values. The default, where a boolean is the flag's enabled state, is not covered.
+
+`openfeature-tck` is not on PyPI yet, so it is installed from its repository. Without it, `pytest`
+leaves `tests/tck` out. To run the suite, with Docker:
+
+```bash
+poetry install --no-root
+poetry run pip install \
+  "openfeature-tck[compose] @ git+https://github.com/open-feature/python-sdk-contrib.git@95eba43a5ebfeaed9288d7960fa37baf680c5e8f#subdirectory=tools/openfeature-tck" \
+  "openfeature-sdk<0.12"
+poetry run pytest tests/tck
+```
+
+The current result is the same in both modes: 29 scenarios pass, 2 fail and 34 are skipped. The two
+that fail are a float read as a float: Flagsmith stores it as a string, and the provider does not parse
+it. `tests/tck/suite.py` lists what the provider claims, and why it does not claim the rest.
