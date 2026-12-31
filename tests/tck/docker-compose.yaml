@@ -1,0 +1,11 @@
+# The Flagsmith Edge Proxy with a launchpad that implements the TCK's control API as its upstream:
+# https://github.com/Flagsmith/flagsmith-tck-testbed
+#
+# Pinned, so that a new testbed release changes the results only in a diff. The service is named
+# "backend" because that is the TCK's default. Host ports are mapped by Docker.
+services:
+  backend:
+    image: ghcr.io/flagsmith/flagsmith-tck-testbed:0.6.0
+    ports:
+      - 8000 # Edge Proxy, which the provider talks to
+      - 8080 # control API
